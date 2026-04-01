@@ -3,36 +3,39 @@ using System.Collections.Generic;
 
 public class PoolCube : MonoBehaviour
 {
-    [SerializeField] private GameObject _prefab;
-
+    [SerializeField] private Cube _prefab;
     [SerializeField] private int _poolCount = 20;
 
-    private List<GameObject> _inactiveCubes;
+    private List<Cube> _cubes;
 
     private void Awake()
     {      
-        _inactiveCubes = new List<GameObject>();
+        _cubes = new List<Cube>();
 
         for (int i = 0; i < _poolCount; i++)
         {
-            GameObject clon = Instantiate(_prefab);
+            Cube clone = Instantiate(_prefab);
 
-            clon.SetActive(false);
+            clone.gameObject.SetActive(false);
 
-            _inactiveCubes.Add(clon);
+            _cubes.Add(clone);
         }
     }
 
-    public GameObject GetFreeCube()
+    public Cube GetFreeCube()
     {
-        foreach (var cube in _inactiveCubes)
+        foreach (var cube in _cubes)
         {
-            if (cube.activeInHierarchy == false)
+            if (cube.gameObject.activeInHierarchy == false)
             {
                 return cube;
             }
         }
 
-        return null;
+        Cube newCube = Instantiate(_prefab);
+
+        _cubes.Add(newCube);
+
+        return newCube;
     }
 }

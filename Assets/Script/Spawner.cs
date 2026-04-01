@@ -1,20 +1,34 @@
+using System.Collections;
 using UnityEngine;
 
 public class Spawn : MonoBehaviour
 {
     [SerializeField] private PoolCube _pool;
-    [SerializeField] private float _delay = 0f;
     [SerializeField] private float _frequency = 0.5f;
     [SerializeField] private float _radiusSpawn = 3f;
 
-    private void Awake()
+    private bool _isWork = true;
+
+    private void Start()
     {
-        InvokeRepeating(nameof(SpawnCube), _delay, _frequency);
+        StartCoroutine(SpawnRoutine());
+    }
+
+    private IEnumerator SpawnRoutine()
+    {
+        while (_isWork)
+        {
+            SpawnCube();
+
+            var wait = new WaitForSeconds(_frequency);
+
+            yield return wait;
+        }
     }
 
     private void SpawnCube()
     {
-        GameObject cube = _pool.GetFreeCube();
+        Cube cube = _pool.GetFreeCube();
 
         if (cube != null)
         {
@@ -25,7 +39,11 @@ public class Spawn : MonoBehaviour
 
             cube.transform.position = transform.position + randomOffset;
 
-            cube.SetActive(true);
+            cube.gameObject.SetActive(true);
+        }
+        else
+        {
+            Debug.LogWarning("Спавнер не смог получить куб из пула!");
         }
     }
 }
